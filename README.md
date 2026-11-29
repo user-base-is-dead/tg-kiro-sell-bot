@@ -13,23 +13,23 @@ python -m venv .venv
 
 pip install -r requirements-dev.txt
 
-# create .env next to this README (it is git-ignored) — see "Configuration" below
+# copy .env.example to .env and fill in its private values
 python scripts/gen_encryption_key.py   # paste output into .env as ENCRYPTION_KEY
 
 alembic upgrade head
 python -m app.main
 ```
 
-Requires a running PostgreSQL (or SQLite for local dev) and Redis instance —
-`docker run -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:16` and
-`docker run -p 6379:6379 redis:7` work well for local dev.
+Requires a running PostgreSQL database (or SQLite for local dev) and Redis instance.
+Docker Compose starts Redis locally. Set `DATABASE_URL` in `.env` to the cloud PostgreSQL
+database used by the bot.
 
 ### Configuration
 
 Everything is read from `.env`. Required: `BOT_TOKEN`, `DATABASE_URL`, `REDIS_URL`,
 `ENCRYPTION_KEY`, `WALLET_ADDRESS`. Usually also: `ADMIN_IDS`, `SUPPORT_GROUP_ID`,
-`ORDERS_GROUP_ID`. The full list, with defaults, is in `app/core/config.py`. No example env
-file is committed, so real values can never end up in git by accident.
+`ORDERS_GROUP_ID`. The full list, with defaults, is in `app/core/config.py`. Use `.env.example`
+as the template and keep the real `.env` on each host outside Git.
 
 ## Project layout
 
@@ -75,7 +75,7 @@ git pull                         # code + migrations only — .env and the DB ar
 sudo systemctl restart tg-store-bot
 ```
 
-### Option B — Docker Compose (bot + Postgres + Redis)
+### Option B — Docker Compose (bot + Redis, cloud Postgres)
 
 ```bash
 # create .env first: BOT_TOKEN, ADMIN_IDS, ENCRYPTION_KEY, WALLET_ADDRESS, SUPPORT_GROUP_ID, ORDERS_GROUP_ID
@@ -83,10 +83,11 @@ docker compose up -d --build
 docker compose logs -f bot
 ```
 
-`docker-compose.yml` runs `alembic upgrade head` automatically before starting the bot, and
-points `DATABASE_URL`/`REDIS_URL` at the compose-managed Postgres/Redis containers regardless
-of what's in `.env` — only the bot-specific vars (`BOT_TOKEN`, `ADMIN_IDS`, etc.) come from
-your `.env` file in this mode.
+`docker-compose.yml` initializes or migrates the database before starting the bot. It reads
+`DATABASE_URL` from `.env` and points only `REDIS_URL` at the Compose Redis container. On a
+new VPS, copy the same cloud `DATABASE_URL` and `ENCRYPTION_KEY` into that VPS's `.env`.
+For Aiven Free, set `DB_POOL_SIZE=5` and `DB_MAX_OVERFLOW=5` to stay within its 20-connection
+limit. Run only one polling bot instance for a given Telegram token.
 
 ### When a screen says "Something went wrong on our end"
 

@@ -1,6 +1,7 @@
 [Unit]
 Description=Premium Telegram Digital-Product Store Bot
-After=network.target postgresql.service redis.service
+After=network-online.target redis.service
+Wants=network-online.target
 
 [Service]
 Type=simple

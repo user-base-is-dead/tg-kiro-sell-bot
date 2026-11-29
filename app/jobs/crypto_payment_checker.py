@@ -124,6 +124,7 @@ class _Paid:
     payment_id: int
     user_id: int
     amount_minor: int
+    actual_amount: str
     product_id: int | None
     qty: int
     # Paid for a checkout that was still open (or had only just closed by the clock) — as opposed to
@@ -241,6 +242,7 @@ async def _match_transfers(session, monitor: BlockchainMonitor, transfers: list[
                 payment_id=payment.id,
                 user_id=payment.user_id,
                 amount_minor=payment.product_amount_minor,
+                actual_amount=str(tx["value"]),
                 product_id=invoices.invoice_product_id(payment),
                 qty=invoices.invoice_quantity(payment),
                 on_time=on_time,
@@ -357,7 +359,8 @@ async def _hand_to_support(
             name = product.name if product is not None else f"product #{item.product_id}"
             note = (
                 "🤖 Automatic: the buyer paid but did not get their order.\n\n"
-                f"Paid: ${item.amount_minor / 100:.2f} USDT for {name} ×{item.qty}\n"
+                f"Received on chain: {item.actual_amount} USDT\n"
+                f"Credited to wallet: ${item.amount_minor / 100:.2f} for {name} ×{item.qty}\n"
                 f"Invoice: #{item.payment_id}\n"
                 f"Tx: {payment.tx_hash if payment is not None else 'unknown'}\n"
                 f"Problem: {problem}\n\n"

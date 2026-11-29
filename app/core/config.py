@@ -16,6 +16,8 @@ class Settings(BaseSettings):
 
     database_url: str = Field(alias="DATABASE_URL")
     redis_url: str = Field(alias="REDIS_URL")
+    db_pool_size: int = Field(default=20, ge=1, alias="DB_POOL_SIZE")
+    db_max_overflow: int = Field(default=40, ge=0, alias="DB_MAX_OVERFLOW")
 
     support_group_id: int | None = Field(default=None, alias="SUPPORT_GROUP_ID")
     # A SEPARATE forum group where every order gets its own topic, the way every ticket gets one in

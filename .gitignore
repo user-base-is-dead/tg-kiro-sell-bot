@@ -1,7 +1,7 @@
-# secrets / environment — no .env file of any kind is ever committed. An example file with real
-# values in it is how the bot token got published once; there is no exception for one any more.
+# Secrets and local environment files. The committed example contains placeholders only.
 .env
 .env.*
+!.env.example
 
 # python
 __pycache__/
